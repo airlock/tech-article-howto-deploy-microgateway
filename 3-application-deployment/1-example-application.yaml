@@ -1,0 +1,110 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  annotations:
+    source.info.io/container: https://quay.io/repository/miniboat/cff-clock
+  labels:
+    app: cff-clock
+    app.kubernetes.io/instance: cff-clock
+    app.kubernetes.io/name: cff-clock
+    app.kubernetes.io/version: 0.1.0
+  name: cff-clock
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    source.info.io/container: https://quay.io/repository/miniboat/cff-clock
+  labels:
+    app: cff-clock
+    app.kubernetes.io/instance: cff-clock
+    app.kubernetes.io/name: cff-clock
+    app.kubernetes.io/version: 0.1.0
+  name: cff-clock
+spec:
+  ports:
+  - name: http
+    port: 80
+    protocol: TCP
+    targetPort: http
+  selector:
+    app.kubernetes.io/instance: cff-clock
+    app.kubernetes.io/name: cff-clock
+    zuska.marmira.com/environment: eval
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    source.info.io/container: https://quay.io/repository/miniboat/cff-clock
+  labels:
+    app: cff-clock
+    app.kubernetes.io/instance: cff-clock
+    app.kubernetes.io/name: cff-clock
+    app.kubernetes.io/version: 0.1.0
+  name: cff-clock
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: cff-clock
+      app.kubernetes.io/name: cff-clock
+      app.kubernetes.io/version: 0.1.0
+  strategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      annotations:
+        source.info.io/container: https://quay.io/repository/miniboat/cff-clock
+      labels:
+        app: cff-clock
+        app.kubernetes.io/instance: cff-clock
+        app.kubernetes.io/name: cff-clock
+        app.kubernetes.io/version: 0.1.0
+    spec:
+      automountServiceAccountToken: true
+      containers:
+      - name: cff-clock
+        image: quay.io/miniboat/cff-clock:0.1.0
+        env:
+        - name: TZ
+          value: Europe/Zurich
+        ports:
+        - containerPort: 8123
+          name: http
+          protocol: TCP
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /
+            port: http
+          initialDelaySeconds: 1
+          periodSeconds: 61
+          timeoutSeconds: 3
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /
+            port: http
+          initialDelaySeconds: 1
+          periodSeconds: 63
+          timeoutSeconds: 3
+        startupProbe:
+          periodSeconds: 1
+          timeoutSeconds: 2
+          failureThreshold: 20
+          initialDelaySeconds: 1
+          httpGet:
+            path: /
+            port: http
+        resources:
+          requests:
+            cpu: 10m
+            memory: 5Mi
+          limits:
+            cpu: 100m
+            memory: 5Mi
+      restartPolicy: Always
+      serviceAccountName: cff-clock

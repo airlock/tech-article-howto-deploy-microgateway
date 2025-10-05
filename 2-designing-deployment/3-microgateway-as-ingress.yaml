@@ -1,0 +1,10 @@
+apiVersion: microgateway.airlock.com/v1alpha1
+kind: GatewayParameters
+metadata:
+  name: airlock-microgateway
+  namespace: airlock-microgateway
+spec:
+  kubernetes:
+    service:
+      externalTrafficPolicy: Local
+      type: LoadBalancer

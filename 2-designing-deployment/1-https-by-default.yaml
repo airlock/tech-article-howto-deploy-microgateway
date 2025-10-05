@@ -1,0 +1,50 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: airlock-microgateway-4-7
+  namespace: airlock-microgateway
+spec:
+  gatewayClassName: airlock-microgateway-4-7
+  listeners:
+  - allowedRoutes:
+      namespaces:
+        from: All
+    name: http
+    port: 80
+    protocol: HTTP
+  - allowedRoutes:
+      namespaces:
+        from: All
+    hostname: '*.example.com'
+    name: https
+    port: 443
+    protocol: HTTPS
+    tls:
+      certificateRefs:
+        - group: ""
+          kind: Secret
+          name: example-com-wildcard
+          namespace: certificates
+      mode: Terminate
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: http-redirector
+  namespace: airlock-microgateway
+spec:
+  parentRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: airlock-microgateway-4-7
+    sectionName: http
+  rules:
+  - filters:
+    - requestRedirect:
+        scheme: https
+        statusCode: 301
+      type: RequestRedirect
+    matches:
+    - path:
+        type: PathPrefix
+        value: /

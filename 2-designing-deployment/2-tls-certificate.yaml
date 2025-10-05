@@ -1,0 +1,14 @@
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: wildcard-certificate
+  namespace: certificates
+spec:
+  from:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    namespace: airlock-microgateway
+  to:
+  - group: ""
+    kind: Secret
+    name: wildcard-certificate

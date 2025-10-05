@@ -1,0 +1,22 @@
+operator:
+  replicaCount: 2
+  image:
+    digest: ""
+    tag: 4.7.1
+  gatewayAPI:
+    enabled: true
+    controllerName: microgateway.airlock.com/gatewayclass-controller-4-7
+    gatewayClass:
+      name: airlock-microgateway-4-7
+  sidecarGateway:
+    enabled: false
+engine:
+  image:
+    digest: ""
+    tag: 4.7.1
+sessionAgent:
+  image:
+    digest: ""
+    tag: 4.7.1
+commonAnnotations:
+  source.info.io/chart: https://github.com/<your-org>/airlock-microgateway
